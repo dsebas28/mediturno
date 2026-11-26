@@ -1,0 +1,15 @@
+# Finales de línea consistentes entre Windows, macOS y Linux (contenedores Docker).
+* text=auto eol=lf
+
+# Scripts de Windows
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.jar binary
+*.keystore binary
+*.jks binary

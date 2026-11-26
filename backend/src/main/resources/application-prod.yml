@@ -1,0 +1,14 @@
+# Producción: sin valores por defecto para credenciales. Si falta una variable, el arranque falla.
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+server:
+  forward-headers-strategy: framework   # detrás de un proxy inverso con TLS
+
+logging:
+  level:
+    root: INFO
+    com.mediturno: INFO

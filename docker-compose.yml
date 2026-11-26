@@ -1,0 +1,58 @@
+# MediTurno - entorno local.
+#   Solo infraestructura (backend corriendo desde el IDE):  docker compose up -d
+#   Todo, incluido el backend en contenedor:               docker compose --profile app up -d --build
+# Las variables se leen de .env (copiar desde .env.example).
+
+name: mediturno
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mediturno-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mediturno}
+      POSTGRES_USER: ${POSTGRES_USER:-mediturno}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mediturno_dev}
+      TZ: UTC
+    ports:
+      # 55432 en el host para no chocar con instalaciones locales de PostgreSQL (5432/5433)
+      - "${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    # Servidor SMTP falso para desarrollo: captura los correos (recuperación de contraseña)
+    # y los muestra en http://localhost:8025
+    image: axllent/mailpit:v1.34
+    container_name: mediturno-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: ./backend
+    container_name: mediturno-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-mediturno}
+      DB_USERNAME: ${POSTGRES_USER:-mediturno}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-mediturno_dev}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+volumes:
+  postgres-data:

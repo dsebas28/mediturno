@@ -1,0 +1,12 @@
+# Perfil de pruebas: la conexión real la inyecta Testcontainers (@ServiceConnection).
+# Estos valores solo evitan placeholders sin resolver y nunca se usan para conectar.
+spring:
+  datasource:
+    url: jdbc:postgresql://unused:5432/unused
+    username: test
+    password: test
+
+logging:
+  level:
+    com.mediturno: INFO
+    org.testcontainers: WARN

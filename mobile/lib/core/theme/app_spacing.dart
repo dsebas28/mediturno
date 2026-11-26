@@ -1,0 +1,19 @@
+/// Escala de espaciado y radios (múltiplos de 4) para un ritmo visual consistente.
+abstract final class AppSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+
+  /// Margen lateral de las pantallas.
+  static const double screen = 20;
+}
+
+abstract final class AppRadius {
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+}
