@@ -11,6 +11,7 @@ public enum ErrorCode {
     // 400
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Los datos enviados no son válidos."),
     MALFORMED_REQUEST(HttpStatus.BAD_REQUEST, "La solicitud tiene un formato inválido."),
+    INVALID_RESET_CODE(HttpStatus.BAD_REQUEST, "El código no es válido o ya expiró. Solicita uno nuevo."),
     // 401 / 403
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Debes iniciar sesión para continuar."),
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos."),

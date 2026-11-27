@@ -17,8 +17,18 @@ spring:
       ddl-auto: validate          # el esquema lo gobierna Flyway, nunca Hibernate
     properties:
       hibernate:
+        # Las relaciones perezosas (roles, especialidades, cuenta del paciente…) se cargan en lotes
+        # con IN (…) en vez de una consulta por fila: evita el problema N+1 en los listados.
+        default_batch_fetch_size: 50
         jdbc:
           time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        type:
+          # java.time directo al driver JDBC: sin esto, Hibernate aplica time_zone también a LocalTime
+          # y un horario de 08:00 se guarda desplazado según la zona de la JVM (p. ej. 13:00 en Bogotá).
+          java_time_use_direct_jdbc: true
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -26,13 +36,32 @@ spring:
     time-zone: UTC
     serialization:
       write-dates-as-timestamps: false
+      # OffsetDateTime conserva su desfase (p. ej. -05:00 de Bogotá) en lugar de convertirse a UTC
+      write-dates-with-context-time-zone: false
     default-property-inclusion: non_null
   mvc:
     problemdetails:
       enabled: true               # errores en formato RFC 7807
+    # Las rutas inexistentes lanzan excepción (404 en ProblemDetail) en lugar de una página de error
+    throw-exception-if-no-handler-found: true
+  mail:
+    # En desarrollo: Mailpit (docker compose) en localhost:1025, bandeja en http://localhost:8025
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 server:
   port: ${SERVER_PORT:8080}
+  # Respuestas JSON comprimidas con gzip (la disponibilidad de 2 semanas pasa de ~15 KB a ~2 KB).
+  compression:
+    enabled: true
+    mime-types: application/json,application/problem+json
+    min-response-size: 1024
   error:
     include-message: never
     include-stacktrace: never
@@ -43,6 +72,9 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    mail:
+      enabled: false   # una caída del SMTP no debe marcar la API como DOWN (el envío ya tolera fallos)
   endpoint:
     health:
       show-details: never
@@ -61,3 +93,34 @@ app:
   timezone: America/Bogota
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  auth:
+    jwt-secret: ${JWT_SECRET}            # Base64, mínimo 256 bits. Sin valor por defecto.
+    issuer: mediturno
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    max-failed-attempts: 5
+    lock-duration: 15m
+    password-reset-ttl: 30m
+    consent-version: "1.0"
+  appointments:
+    min-lead-time: 1h                  # no se reservan turnos que empiezan en menos de 1 hora
+    booking-horizon-days: 60
+    max-query-days: 31
+    patient-cancellation-cutoff: 2h    # el paciente cancela o reprograma hasta 2 h antes
+  notifications:
+    reminder-offsets: 24h,1h           # recordatorios antes de cada cita
+    dispatch-interval: 30s             # cada cuánto se envían las notificaciones pendientes
+    batch-size: 100
+    max-attempts: 3
+  firebase:
+    # Ruta al JSON de la cuenta de servicio de Firebase. Vacío = sin push (solo centro de notificaciones).
+    credentials-file: ${FIREBASE_CREDENTIALS_FILE:}
+  rate-limit:
+    enabled: true
+    auth-requests-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:10}
+  mail:
+    from: ${MAIL_FROM:MediTurno <no-reply@mediturno.dev>}
+  bootstrap-admin:
+    # Crea el primer administrador al arrancar si ambos valores existen y aún no hay ningún ADMIN.
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}

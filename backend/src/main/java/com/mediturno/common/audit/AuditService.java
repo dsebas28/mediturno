@@ -31,6 +31,15 @@ public class AuditService {
     }
 
     /**
+     * Igual que {@link #record}, pero con el usuario indicado explícitamente: para operaciones
+     * anónimas en las que el usuario se conoce por otra vía (login, refresh, recuperación).
+     */
+    @Transactional
+    public void recordFor(Long userId, String action, String entityType, Long entityId, Map<String, Object> details) {
+        save(userId, action, entityType, entityId, details);
+    }
+
+    /**
      * Registra en una transacción propia, que persiste aunque la operación principal falle.
      * Útil para eventos de seguridad como un inicio de sesión fallido.
      */

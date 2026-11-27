@@ -64,6 +64,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(validationProblem(errors));
     }
 
+    /** Ordenamiento por una propiedad inexistente ({@code ?sort=foo}): error del cliente, no 500. */
+    @ExceptionHandler(org.springframework.data.mapping.PropertyReferenceException.class)
+    ResponseEntity<ProblemDetail> handleBadSort(org.springframework.data.mapping.PropertyReferenceException ex) {
+        return build(ProblemDetailFactory.of(ErrorCode.MALFORMED_REQUEST, "El criterio de ordenamiento no es válido."));
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
         return build(ProblemDetailFactory.of(ErrorCode.ACCESS_DENIED));

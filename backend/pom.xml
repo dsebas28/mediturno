@@ -25,6 +25,8 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <jacoco.version>0.8.14</jacoco.version>
+        <bucket4j.version>8.23.0</bucket4j.version>
+        <firebase-admin.version>9.12.0</firebase-admin.version>
     </properties>
 
     <dependencies>
@@ -44,6 +46,34 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <!-- Push (FCM). Solo se activa si se configura app.firebase.credentials-file -->
+        <dependency>
+            <groupId>com.google.firebase</groupId>
+            <artifactId>firebase-admin</artifactId>
+            <version>${firebase-admin.version}</version>
+            <!-- Solo se usa Cloud Messaging. Storage y Firestore no se necesitan y Storage trae
+                 jackson-dataformat-xml, que haría que la API pudiera responder en XML. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>com.google.cloud</groupId>
+                    <artifactId>google-cloud-storage</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.google.cloud</groupId>
+                    <artifactId>google-cloud-firestore</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Rate limiting en endpoints de autenticación -->
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>${bucket4j.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>
@@ -79,10 +109,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
+        <!-- compile (no runtime): DatabaseConstraintMapper lee el nombre de la restricción violada -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
@@ -167,6 +197,10 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <!-- Solo para `mvnw spring-boot:run` (desarrollo local): arranque más rápido con el
+                         compilador JIT de nivel 1 y memoria acotada para convivir con el emulador y Docker.
+                         No afecta al jar ni a la imagen de producción. -->
+                    <jvmArguments>-XX:TieredStopAtLevel=1 -Xmx768m</jvmArguments>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>

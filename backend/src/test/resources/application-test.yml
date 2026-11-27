@@ -6,6 +6,14 @@ spring:
     username: test
     password: test
 
+app:
+  auth:
+    jwt-secret: ufh2zur+7D/R4WpzbQWw6DQmJvTsqL6yYos4ntpisL5hRk3LwYOHoMuu2pH886v6   # solo pruebas
+  rate-limit:
+    auth-requests-per-minute: 1000   # las pruebas no deben chocar con el límite (RateLimitIT lo baja)
+  scheduling:
+    enabled: false
+
 logging:
   level:
     com.mediturno: INFO

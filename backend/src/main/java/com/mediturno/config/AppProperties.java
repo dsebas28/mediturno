@@ -8,17 +8,19 @@ import org.springframework.validation.annotation.Validated;
 /**
  * Propiedades propias de la aplicación (prefijo {@code app}).
  *
- * @param timezone zona horaria de negocio usada para calcular agendas (p. ej. America/Bogota)
- * @param cors     configuración CORS para clientes web (la app móvil nativa no la necesita)
+ * @param timezone       zona horaria de negocio usada para calcular agendas (p. ej. America/Bogota)
+ * @param cors           configuración CORS para clientes web (la app móvil nativa no la necesita)
+ * @param mail           remitente de los correos de la plataforma
+ * @param bootstrapAdmin credenciales opcionales para crear el primer administrador
  */
 @Validated
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(@NotBlank String timezone, Cors cors) {
+public record AppProperties(@NotBlank String timezone, Cors cors, Mail mail, BootstrapAdmin bootstrapAdmin) {
 
     public AppProperties {
-        if (cors == null) {
-            cors = new Cors(List.of());
-        }
+        cors = cors == null ? new Cors(List.of()) : cors;
+        mail = mail == null ? new Mail("MediTurno <no-reply@mediturno.dev>") : mail;
+        bootstrapAdmin = bootstrapAdmin == null ? new BootstrapAdmin(null, null) : bootstrapAdmin;
     }
 
     /**
@@ -27,6 +29,15 @@ public record AppProperties(@NotBlank String timezone, Cors cors) {
     public record Cors(List<String> allowedOrigins) {
         public Cors {
             allowedOrigins = allowedOrigins == null ? List.of() : List.copyOf(allowedOrigins);
+        }
+    }
+
+    public record Mail(String from) {
+    }
+
+    public record BootstrapAdmin(String email, String password) {
+        public boolean isConfigured() {
+            return email != null && !email.isBlank() && password != null && !password.isBlank();
         }
     }
 }

@@ -53,7 +53,19 @@ public final class DatabaseConstraintMapper {
         return new BusinessRuleException("No fue posible guardar la información: los datos son inconsistentes.");
     }
 
+    /**
+     * Nombre de la restricción violada. Se toma primero del driver de PostgreSQL (campo estructurado
+     * del protocolo, independiente del idioma del servidor) porque Hibernate no lo extrae para las
+     * violaciones de exclusión (23P01), justamente las que impiden reservas duplicadas.
+     */
     static Optional<String> constraintName(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof org.postgresql.util.PSQLException psql
+                    && psql.getServerErrorMessage() != null
+                    && psql.getServerErrorMessage().getConstraint() != null) {
+                return Optional.of(psql.getServerErrorMessage().getConstraint().toLowerCase());
+            }
+        }
         for (Throwable t = ex; t != null; t = t.getCause()) {
             if (t instanceof org.hibernate.exception.ConstraintViolationException cve && cve.getConstraintName() != null) {
                 return Optional.of(cve.getConstraintName().toLowerCase());
