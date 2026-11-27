@@ -9,6 +9,7 @@ Este documento explica el *porqué* de cada decisión.
 |---------|-----------|-----------|
 | `V1__init_schema.sql` | 17 tablas, restricciones, índices, función `minute_of_day` | todos |
 | `V2__seed_reference_data.sql` | 3 roles y 10 especialidades | todos |
+| `V3__performance_indexes.sql` | Índice `ix_appointments_start` (búsquedas por fecha) | todos |
 | `db/dev/R__dev_seed_data.sql` | Usuarios, médicos, pacientes y horarios **ficticios** | solo `dev` |
 
 Regla: una migración versionada ya aplicada **nunca se edita**; los cambios van en una nueva `V<n>__descripcion.sql`.
