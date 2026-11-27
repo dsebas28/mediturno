@@ -17,4 +17,8 @@ abstract final class AppConfig {
   );
 
   static bool get isProduction => environment == 'prod';
+
+  /// Activa el push con Firebase. Requiere `google-services.json` (Android) y
+  /// `GoogleService-Info.plist` (iOS). Sin Firebase, la app usa solo el centro de notificaciones.
+  static const bool firebaseEnabled = bool.fromEnvironment('FIREBASE_ENABLED');
 }

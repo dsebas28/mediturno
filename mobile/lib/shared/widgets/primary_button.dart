@@ -17,13 +17,19 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El indicador usa el color del texto del botón (blanco en el tema claro, oscuro sobre el
+    // degradado de las pantallas de acceso).
+    final foreground =
+        Theme.of(context).filledButtonTheme.style?.foregroundColor
+            ?.resolve(const {}) ??
+        Colors.white;
     final child = loading
-        ? const SizedBox(
+        ? SizedBox(
             width: 22,
             height: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2.4,
-              color: Colors.white,
+              color: foreground,
             ),
           )
         : Row(
@@ -33,7 +39,15 @@ class PrimaryButton extends StatelessWidget {
                 Icon(icon, size: 20),
                 const SizedBox(width: 8),
               ],
-              Text(label),
+              // Flexible: etiquetas largas o fuente grande se recortan con "…" sin desbordar.
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ],
           );
 

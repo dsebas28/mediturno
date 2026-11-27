@@ -57,19 +57,42 @@ final dioProvider = Provider<Dio>((ref) {
       ),
     );
 
-  if (kDebugMode) {
-    // Solo método, URL y estado: nunca cuerpos ni cabeceras (contienen datos personales y tokens).
-    dio.interceptors.add(
-      LogInterceptor(
-        request: true,
-        requestHeader: false,
-        requestBody: false,
-        responseHeader: false,
-        responseBody: false,
-        error: true,
-        logPrint: (line) => debugPrint('[api] $line'),
-      ),
-    );
-  }
+  if (kDebugMode) dio.interceptors.add(_TimingLog());
   return dio;
 });
+
+/// Una línea por petición en modo debug: `[api] GET /doctors → 200 (34 ms)`.
+/// Nunca registra cuerpos ni cabeceras (contienen datos personales y tokens). Reemplaza a
+/// `LogInterceptor`, que imprimía ~15 líneas de opciones por cada petición.
+class _TimingLog extends Interceptor {
+  static const _startKey = 'mt_start';
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.extra[_startKey] = DateTime.now().microsecondsSinceEpoch;
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    _log(response.requestOptions, '${response.statusCode}');
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    _log(err.requestOptions, '${err.response?.statusCode ?? err.type.name}');
+    handler.next(err);
+  }
+
+  void _log(RequestOptions o, String result) {
+    final start = o.extra[_startKey] as int?;
+    final ms = start == null
+        ? '?'
+        : ((DateTime.now().microsecondsSinceEpoch - start) / 1000).round();
+    debugPrint('[api] ${o.method} ${o.path} → $result ($ms ms)');
+  }
+}

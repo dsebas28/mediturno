@@ -8,24 +8,74 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
+  static const String privacyPolicy = '/privacy';
 
   // Paciente
   static const String patientHome = '/patient';
   static const String patientAppointments = '/patient/appointments';
   static const String patientNotifications = '/patient/notifications';
+  static const String patientNotificationSettings =
+      '/patient/notifications/settings';
   static const String patientProfile = '/patient/profile';
+  static const String patientProfileEdit = '/patient/profile/edit';
+  static const String patientSessions = '/patient/profile/sessions';
+  static const String patientSpecialties = '/patient/specialties';
+  static const String patientDoctors = '/patient/doctors';
+
+  static String patientDoctorDetail(int id) => '$patientDoctors/$id';
+  static String patientBook(int doctorId) => '$patientDoctors/$doctorId/book';
+  static String patientBookConfirm(int doctorId) =>
+      '${patientBook(doctorId)}/confirm';
+  static String patientAppointmentDetail(int id) => '$patientAppointments/$id';
+  static String patientReschedule(int id) =>
+      '${patientAppointmentDetail(id)}/reschedule';
+  static String patientRescheduleConfirm(int id) =>
+      '${patientReschedule(id)}/confirm';
+  static String patientMedicalRecord(int id) =>
+      '${patientAppointmentDetail(id)}/record';
+
+  static String patientDoctorsBySpecialty(int specialtyId, String name) => Uri(
+    path: patientDoctors,
+    queryParameters: {'specialtyId': '$specialtyId', 'name': name},
+  ).toString();
 
   // Médico
   static const String doctorHome = '/doctor';
   static const String doctorAgenda = '/doctor/agenda';
   static const String doctorPatients = '/doctor/patients';
   static const String doctorProfile = '/doctor/profile';
+  static const String doctorProfileEdit = '/doctor/profile/edit';
+  static const String doctorSessions = '/doctor/profile/sessions';
+  static const String doctorSchedules = '/doctor/schedules';
+  static const String doctorAvailability = '/doctor/schedules/availability';
+  static const String doctorNotifications = '/doctor/notifications';
+  static const String doctorNotificationSettings =
+      '/doctor/notifications/settings';
+
+  static String doctorAppointmentDetail(int id) => '$doctorAgenda/$id';
+  static String doctorCompleteAppointment(int id) =>
+      '${doctorAppointmentDetail(id)}/complete';
+  static String doctorMedicalRecord(int id) =>
+      '${doctorAppointmentDetail(id)}/record';
 
   // Administrador
   static const String adminHome = '/admin';
   static const String adminUsers = '/admin/users';
   static const String adminAppointments = '/admin/appointments';
   static const String adminProfile = '/admin/profile';
+  static const String adminSessions = '/admin/profile/sessions';
+  static const String adminNotificationSettings =
+      '/admin/profile/notifications';
+  static const String adminDoctors = '/admin/doctors';
+  static const String adminDoctorNew = '/admin/doctors/new';
+  static const String adminPatients = '/admin/patients';
+  static const String adminPatientNew = '/admin/patients/new';
+  static const String adminSpecialties = '/admin/specialties';
+  static const String adminBroadcast = '/admin/broadcast';
+
+  static String adminDoctorEdit(int id) => '$adminDoctors/$id';
+  static String adminPatientEdit(int id) => '$adminPatients/$id';
+  static String adminAppointmentDetail(int id) => '$adminAppointments/$id';
 
   /// Rutas accesibles sin sesión (además del splash).
   static const Set<String> public = {
@@ -33,6 +83,7 @@ abstract final class AppRoutes {
     login,
     register,
     forgotPassword,
+    privacyPolicy,
   };
 
   static String homeFor(UserRole role) => switch (role) {

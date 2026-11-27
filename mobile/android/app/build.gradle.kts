@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push con Firebase: solo si existe android/app/google-services.json (NO se versiona; ver docs).
+// Sin ese archivo la app compila igual y usa únicamente el centro de notificaciones.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.mediturno.mediturno"
     compileSdk = flutter.compileSdkVersion

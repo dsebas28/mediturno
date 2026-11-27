@@ -6,6 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/storage/app_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../shared/components/brand_logo.dart';
 
 class _OnboardingPage {
   const _OnboardingPage({
@@ -85,90 +86,178 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: AnimatedOpacity(
-                  opacity: _isLast ? 0 : 1,
-                  duration: const Duration(milliseconds: 200),
-                  child: TextButton(
-                    onPressed: _isLast ? null : _finish,
-                    child: const Text('Omitir'),
-                  ),
-                ),
+        // En tablet o computador el contenido no se estira de borde a borde.
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
               ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _controller,
-                  itemCount: _pages.length,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (context, i) {
-                    final page = _pages[i];
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 180,
-                          height: 180,
-                          decoration: BoxDecoration(
-                            color: page.color.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(page.icon, size: 84, color: page.color),
-                        ),
-                        const SizedBox(height: AppSpacing.xxl),
-                        Text(
-                          page.title,
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          page.body,
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: AppColors.textMuted,
-                            height: 1.4,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Column(
                 children: [
-                  for (var i = 0; i < _pages.length; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: i == _index ? 24 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: i == _index
-                            ? AppColors.primary
-                            : AppColors.border,
-                        borderRadius: BorderRadius.circular(4),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: AnimatedOpacity(
+                      opacity: _isLast ? 0 : 1,
+                      duration: const Duration(milliseconds: 200),
+                      child: TextButton(
+                        onPressed: _isLast ? null : _finish,
+                        child: const Text('Omitir'),
                       ),
                     ),
+                  ),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _controller,
+                      itemCount: _pages.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (context, i) {
+                        final page = _pages[i];
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _Illustration(page: page, useEmblem: i == 0),
+                            const SizedBox(height: AppSpacing.xxl),
+                            Text(
+                              page.title,
+                              style: textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              page.body,
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: AppColors.textMuted,
+                                height: 1.4,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _pages.length; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: i == _index ? 24 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: i == _index
+                                ? AppColors.primary
+                                : AppColors.border,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  FilledButton(
+                    onPressed: _next,
+                    child: Text(_isLast ? 'Comenzar' : 'Siguiente'),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xl),
-              FilledButton(
-                onPressed: _next,
-                child: Text(_isLast ? 'Comenzar' : 'Siguiente'),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-            ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Ilustración de cada página: círculos concéntricos con el degradado de la marca y
+/// pequeños íconos flotantes. La primera página muestra el emblema de MediTurno.
+class _Illustration extends StatelessWidget {
+  const _Illustration({required this.page, required this.useEmblem});
+
+  final _OnboardingPage page;
+  final bool useEmblem;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 280,
+      height: 260,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 250,
+            height: 250,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  page.color.withValues(alpha: 0.14),
+                  page.color.withValues(alpha: 0.02),
+                ],
+              ),
+            ),
+          ),
+          Container(
+            width: 176,
+            height: 176,
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              shape: BoxShape.circle,
+              boxShadow: AppColors.softShadow(0.12),
+            ),
+            padding: const EdgeInsets.all(28),
+            child: useEmblem
+                ? const FittedBox(child: BrandLogo(size: 100, showName: false))
+                : ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: (rect) =>
+                        AppColors.brandGradient.createShader(rect),
+                    child: Icon(page.icon, size: 96, color: Colors.white),
+                  ),
+          ),
+          const Positioned(
+            top: 18,
+            left: 24,
+            child: _Bubble(Icons.favorite_rounded, AppColors.error),
+          ),
+          const Positioned(
+            top: 40,
+            right: 16,
+            child: _Bubble(Icons.schedule_rounded, AppColors.teal),
+          ),
+          const Positioned(
+            bottom: 20,
+            left: 40,
+            child: _Bubble(Icons.verified_user_rounded, AppColors.brandBlue),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.icon, this.color);
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        shape: BoxShape.circle,
+        boxShadow: AppColors.softShadow(0.10),
+      ),
+      child: Icon(icon, color: color, size: 20),
     );
   }
 }

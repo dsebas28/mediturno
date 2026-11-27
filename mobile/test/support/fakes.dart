@@ -1,6 +1,77 @@
 import 'dart:convert';
 
+import 'package:mediturno/core/errors/app_exception.dart';
 import 'package:mediturno/core/storage/token_storage.dart';
+import 'package:mediturno/features/authentication/data/models/auth_models.dart';
+import 'package:mediturno/features/authentication/domain/auth_repository.dart';
+
+/// Repositorio de autenticación falso: registra las llamadas y permite simular errores.
+class FakeAuthRepository implements AuthRepository {
+  /// Si no es null, la siguiente operación lanza este error.
+  AppException? nextError;
+
+  /// Roles del token que se emite al iniciar sesión o registrarse.
+  List<String> roles = const ['ROLE_PATIENT'];
+
+  final List<String> calls = [];
+  RegisterRequest? lastRegister;
+  String? lastResetCode;
+  String? loggedOutToken;
+
+  void _maybeThrow() {
+    final error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+  }
+
+  AuthTokens _tokens() => AuthTokens(
+    accessToken: buildJwt(roles: roles),
+    refreshToken: 'refresh-1',
+  );
+
+  @override
+  Future<AuthTokens> login({
+    required String email,
+    required String password,
+    String? deviceName,
+  }) async {
+    calls.add('login:$email');
+    _maybeThrow();
+    return _tokens();
+  }
+
+  @override
+  Future<AuthTokens> register(RegisterRequest request) async {
+    calls.add('register:${request.email}');
+    lastRegister = request;
+    _maybeThrow();
+    return _tokens();
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    calls.add('forgot:$email');
+    _maybeThrow();
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String code,
+    required String newPassword,
+  }) async {
+    calls.add('reset');
+    lastResetCode = code;
+    _maybeThrow();
+  }
+
+  @override
+  Future<void> logout(String refreshToken) async {
+    calls.add('logout');
+    loggedOutToken = refreshToken;
+  }
+}
 
 /// Construye un JWT de prueba (firma falsa: la app nunca verifica firmas).
 String buildJwt({
